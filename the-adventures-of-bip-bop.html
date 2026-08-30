@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>The Adventures of Bip & Bop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      background: #222;
+      padding: 10px;
+      z-index: 10;
+    }
+
+    button, a.button {
+      font-size: 17px;
+      margin: 4px;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+      text-decoration: none;
+      background: white;
+      color: #111;
+      display: inline-block;
+    }
+
+    #coverScreen {
+      padding: 30px;
+    }
+
+    #coverImage {
+      max-width: 420px;
+      width: 90%;
+      border-radius: 10px;
+      box-shadow: 0 0 20px #000;
+    }
+
+    #readerScreen {
+      display: none;
+    }
+
+    #pageImage {
+      width: var(--page-width, 65%);
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 20px auto;
+    }
+
+    .subtitle {
+      color: #ccc;
+      font-size: 20px;
+    }
+
+    @media (max-width: 700px) {
+      #pageImage {
+        width: var(--page-width, 95%);
+      }
+
+      button, a.button {
+        font-size: 15px;
+        padding: 7px 9px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="coverScreen">
+    <h1>The Adventures of Bip & Bop</h1>
+    <p class="subtitle">By Michael Levin</p>
+    <p>92 pages</p>
+
+    <img id="coverImage" src="books/the-adventures-of-bip-bop/pages/page-001.jpg" alt="Cover">
+
+    <br><br>
+
+    <button onclick="startReading()">Start Reading</button>
+    <button onclick="continueReading()">Continue</button>
+    <a class="button" href="index.html">Bookshelf</a>
+  </div>
+
+
+  <div id="readerScreen">
+    <div class="topbar">
+      <a class="button" href="index.html">Bookshelf</a>
+      <button onclick="goHome()">🏠 Cover</button>
+      <button onclick="prevPage()">← Previous</button>
+      <button onclick="zoomOut()">-</button>
+      <span id="pageInfo"></span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="nextPage()">Next →</button>
+    </div>
+
+    <img id="pageImage" src="" alt="Book page">
+  </div>
+
+  <script>
+    const pages = ["books/the-adventures-of-bip-bop/pages/page-001.jpg", "books/the-adventures-of-bip-bop/pages/page-002.jpg", "books/the-adventures-of-bip-bop/pages/page-003.jpg", "books/the-adventures-of-bip-bop/pages/page-004.jpg", "books/the-adventures-of-bip-bop/pages/page-005.jpg", "books/the-adventures-of-bip-bop/pages/page-006.jpg", "books/the-adventures-of-bip-bop/pages/page-007.jpg", "books/the-adventures-of-bip-bop/pages/page-008.jpg", "books/the-adventures-of-bip-bop/pages/page-009.jpg", "books/the-adventures-of-bip-bop/pages/page-010.jpg", "books/the-adventures-of-bip-bop/pages/page-011.jpg", "books/the-adventures-of-bip-bop/pages/page-012.jpg", "books/the-adventures-of-bip-bop/pages/page-013.jpg", "books/the-adventures-of-bip-bop/pages/page-014.jpg", "books/the-adventures-of-bip-bop/pages/page-015.jpg", "books/the-adventures-of-bip-bop/pages/page-016.jpg", "books/the-adventures-of-bip-bop/pages/page-017.jpg", "books/the-adventures-of-bip-bop/pages/page-018.jpg", "books/the-adventures-of-bip-bop/pages/page-019.jpg", "books/the-adventures-of-bip-bop/pages/page-020.jpg", "books/the-adventures-of-bip-bop/pages/page-021.jpg", "books/the-adventures-of-bip-bop/pages/page-022.jpg", "books/the-adventures-of-bip-bop/pages/page-023.jpg", "books/the-adventures-of-bip-bop/pages/page-024.jpg", "books/the-adventures-of-bip-bop/pages/page-025.jpg", "books/the-adventures-of-bip-bop/pages/page-026.jpg", "books/the-adventures-of-bip-bop/pages/page-027.jpg", "books/the-adventures-of-bip-bop/pages/page-028.jpg", "books/the-adventures-of-bip-bop/pages/page-029.jpg", "books/the-adventures-of-bip-bop/pages/page-030.jpg", "books/the-adventures-of-bip-bop/pages/page-031.jpg", "books/the-adventures-of-bip-bop/pages/page-032.jpg", "books/the-adventures-of-bip-bop/pages/page-033.jpg", "books/the-adventures-of-bip-bop/pages/page-034.jpg", "books/the-adventures-of-bip-bop/pages/page-035.jpg", "books/the-adventures-of-bip-bop/pages/page-036.jpg", "books/the-adventures-of-bip-bop/pages/page-037.jpg", "books/the-adventures-of-bip-bop/pages/page-038.jpg", "books/the-adventures-of-bip-bop/pages/page-039.jpg", "books/the-adventures-of-bip-bop/pages/page-040.jpg", "books/the-adventures-of-bip-bop/pages/page-041.jpg", "books/the-adventures-of-bip-bop/pages/page-042.jpg", "books/the-adventures-of-bip-bop/pages/page-043.jpg", "books/the-adventures-of-bip-bop/pages/page-044.jpg", "books/the-adventures-of-bip-bop/pages/page-045.jpg", "books/the-adventures-of-bip-bop/pages/page-046.jpg", "books/the-adventures-of-bip-bop/pages/page-047.jpg", "books/the-adventures-of-bip-bop/pages/page-048.jpg", "books/the-adventures-of-bip-bop/pages/page-049.jpg", "books/the-adventures-of-bip-bop/pages/page-050.jpg", "books/the-adventures-of-bip-bop/pages/page-051.jpg", "books/the-adventures-of-bip-bop/pages/page-052.jpg", "books/the-adventures-of-bip-bop/pages/page-053.jpg", "books/the-adventures-of-bip-bop/pages/page-054.jpg", "books/the-adventures-of-bip-bop/pages/page-055.jpg", "books/the-adventures-of-bip-bop/pages/page-056.jpg", "books/the-adventures-of-bip-bop/pages/page-057.jpg", "books/the-adventures-of-bip-bop/pages/page-058.jpg", "books/the-adventures-of-bip-bop/pages/page-059.jpg", "books/the-adventures-of-bip-bop/pages/page-060.jpg", "books/the-adventures-of-bip-bop/pages/page-061.jpg", "books/the-adventures-of-bip-bop/pages/page-062.jpg", "books/the-adventures-of-bip-bop/pages/page-063.jpg", "books/the-adventures-of-bip-bop/pages/page-064.jpg", "books/the-adventures-of-bip-bop/pages/page-065.jpg", "books/the-adventures-of-bip-bop/pages/page-066.jpg", "books/the-adventures-of-bip-bop/pages/page-067.jpg", "books/the-adventures-of-bip-bop/pages/page-068.jpg", "books/the-adventures-of-bip-bop/pages/page-069.jpg", "books/the-adventures-of-bip-bop/pages/page-070.jpg", "books/the-adventures-of-bip-bop/pages/page-071.jpg", "books/the-adventures-of-bip-bop/pages/page-072.jpg", "books/the-adventures-of-bip-bop/pages/page-073.jpg", "books/the-adventures-of-bip-bop/pages/page-074.jpg", "books/the-adventures-of-bip-bop/pages/page-075.jpg", "books/the-adventures-of-bip-bop/pages/page-076.jpg", "books/the-adventures-of-bip-bop/pages/page-077.jpg", "books/the-adventures-of-bip-bop/pages/page-078.jpg", "books/the-adventures-of-bip-bop/pages/page-079.jpg", "books/the-adventures-of-bip-bop/pages/page-080.jpg", "books/the-adventures-of-bip-bop/pages/page-081.jpg", "books/the-adventures-of-bip-bop/pages/page-082.jpg", "books/the-adventures-of-bip-bop/pages/page-083.jpg", "books/the-adventures-of-bip-bop/pages/page-084.jpg", "books/the-adventures-of-bip-bop/pages/page-085.jpg", "books/the-adventures-of-bip-bop/pages/page-086.jpg", "books/the-adventures-of-bip-bop/pages/page-087.jpg", "books/the-adventures-of-bip-bop/pages/page-088.jpg", "books/the-adventures-of-bip-bop/pages/page-089.jpg", "books/the-adventures-of-bip-bop/pages/page-090.jpg", "books/the-adventures-of-bip-bop/pages/page-091.jpg", "books/the-adventures-of-bip-bop/pages/page-092.jpg"];
+    const storagePrefix = "the-adventures-of-bip-bop-";
+
+    let currentPage = Number(localStorage.getItem(storagePrefix + "currentPage") || 0);
+    let zoom = Number(localStorage.getItem(storagePrefix + "bookZoom") || 65);
+
+    function saveState() {
+      localStorage.setItem(storagePrefix + "currentPage", currentPage);
+      localStorage.setItem(storagePrefix + "bookZoom", zoom);
+    }
+
+    function showCover() {
+      document.getElementById("coverScreen").style.display = "block";
+      document.getElementById("readerScreen").style.display = "none";
+    }
+
+    function showReader() {
+      document.getElementById("coverScreen").style.display = "none";
+      document.getElementById("readerScreen").style.display = "block";
+      showPage();
+    }
+
+    function startReading() {
+      currentPage = 0;
+      showReader();
+      window.scrollTo(0, 0);
+    }
+
+    function continueReading() {
+      currentPage = Number(localStorage.getItem(storagePrefix + "currentPage") || 0);
+      showReader();
+      window.scrollTo(0, 0);
+    }
+
+    function goHome() {
+      saveState();
+      showCover();
+      window.scrollTo(0, 0);
+    }
+
+    function showPage() {
+      if (currentPage < 0) currentPage = 0;
+      if (currentPage >= pages.length) currentPage = pages.length - 1;
+
+      document.getElementById("pageImage").src = pages[currentPage];
+
+      document.getElementById("pageInfo").innerText =
+        "Page " + (currentPage + 1) + " of " + pages.length;
+
+      document.documentElement.style.setProperty("--page-width", zoom + "%");
+
+      saveState();
+    }
+
+    function nextPage() {
+      if (currentPage < pages.length - 1) {
+        currentPage++;
+        showPage();
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        showPage();
+        window.scrollTo(0, 0);
+      } else {
+        showCover();
+      }
+    }
+
+    function zoomIn() {
+      zoom = Math.min(zoom + 10, 150);
+      showPage();
+    }
+
+    function zoomOut() {
+      zoom = Math.max(zoom - 10, 30);
+      showPage();
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (document.getElementById("readerScreen").style.display === "block") {
+        if (e.key === "ArrowRight") nextPage();
+        if (e.key === "ArrowLeft") prevPage();
+        if (e.key === "+" || e.key === "=") zoomIn();
+        if (e.key === "-") zoomOut();
+        if (e.key === "Home") goHome();
+      }
+    });
+
+    showCover();
+  </script>
+
+</body>
+</html>
